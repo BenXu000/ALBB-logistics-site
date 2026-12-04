@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>新建订单 · ALBB 客户下单系统</title>
-  <link rel="stylesheet" href="css/style.css?v=1008" />
+  <link rel="stylesheet" href="css/style.css?v=1009" />
 </head>
 <body>
   <div class="layout">
@@ -16,11 +16,14 @@
           <h3>代客下单（管理员）</h3>
           <div class="field">
             <label class="req">客户代码</label>
-            <input id="proxyCode" list="custList" placeholder="输入客户代码，例如 ALBB20261004" style="text-transform: uppercase" />
-            <datalist id="custList"></datalist>
+            <select id="proxyCodePick">
+              <option value="">— 从客户列表选择 —</option>
+            </select>
+            <span style="color:#9ca3af;font-size:12px;white-space:nowrap">或手动输入</span>
+            <input id="proxyCode" placeholder="客户代码" style="text-transform: uppercase;flex:0 0 180px" />
           </div>
           <div class="hint" style="margin-left: 98px">
-            订单将归属到该客户名下（客户登录后可看到这笔订单与标签信息）。客户代码可直接输入或从下拉中选择。
+            订单将归属到该客户名下（客户登录后可看到这笔订单与标签信息）。优先从下拉框选择客户；若客户尚未出现在列表中，可直接手动输入客户代码。
           </div>
         </div>
 
@@ -48,6 +51,7 @@
                 <option>佛山仓库</option>
                 <option>义乌仓库</option>
                 <option>广州仓库</option>
+                <option>深圳仓库</option>
               </select>
             </div>
             <div class="field">
@@ -159,8 +163,8 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=1008"></script>
-  <script src="js/common.js?v=1008"></script>
+  <script src="js/config.js?v=1009"></script>
+  <script src="js/common.js?v=1009"></script>
   <script>
     const user = requireLogin();
     // 管理员登录后即为「代客下单」模式：需先指定客户代码，订单归属该客户
@@ -173,9 +177,16 @@
       api("/api/users")
         .then(({ users }) => {
           custCodes = (users || []).map((u) => u.code);
-          document.getElementById("custList").innerHTML = (users || [])
-            .map((u) => `<option value="${esc(u.code)}">${esc(u.company || "")}${u.contact ? " · " + esc(u.contact) : ""}</option>`)
-            .join("");
+          const sel = document.getElementById("proxyCodePick");
+          sel.innerHTML =
+            '<option value="">— 从客户列表选择 —</option>' +
+            (users || [])
+              .map((u) => `<option value="${esc(u.code)}">${esc(u.code)}｜${esc(u.company || "")}${u.contact ? " · " + esc(u.contact) : ""}</option>`)
+              .join("");
+          // 选中下拉项后自动填入客户代码输入框
+          sel.addEventListener("change", () => {
+            if (sel.value) document.getElementById("proxyCode").value = sel.value;
+          });
         })
         .catch((e) => toast("客户列表加载失败：" + e.message, "err"));
     }
