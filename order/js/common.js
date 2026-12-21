@@ -140,10 +140,12 @@ function printLabels(order) {
   // 固定入仓号仅沙特使用：空运 CKA-42210 / 海运 CKS-42210（不随订单号递增）
   const isAir = (order.channel || "").endsWith("-air") || /^CKA/i.test(order.orderNo || "");
   const asnNo = isAir ? "CKA-42210" : "CKS-42210";
+  const needCustomsDoc = order.customs === "是"; // 需要报关退税：标签顶部增加「单证报关」
   const labels = [];
   for (let i = 1; i <= n; i++) {
     labels.push(
       `<div class="lbl">
+        ${needCustomsDoc ? '<div class="doc-line">单证报关</div>' : ""}
         <div class="row1">${markTerm(order)}：${esc(marking)}</div>
         ${isUAE ? "" : `<div class="row2">入仓号：${asnNo}</div>`}
         <div class="boxno">${i}/${n}</div>
@@ -169,6 +171,7 @@ function printLabels(order) {
         page-break-after: always;
       }
       .lbl:last-child { page-break-after: auto; }
+      .doc-line { font-size: 16pt; font-weight: 700; text-align: center; letter-spacing: 1.5mm; padding-bottom: 3mm; border-bottom: 0.3mm solid #999; }
       .row1 { font-size: 24pt; font-weight: 700; letter-spacing: 0.5mm; }
       .row2 { font-size: 20pt; font-weight: 700; letter-spacing: 0.3mm; white-space: nowrap; }
       .boxno { font-size: 34pt; font-weight: 800; text-align: center; }
